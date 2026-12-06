@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#061624">
+<title>AETHELGARD — جهان ۲۰۴ کشور</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#061624;
+  --glass:rgba(7,23,36,0.9);
+  --line:rgba(165,212,208,0.28);
+  --gold:#f4c063;
+  --cyan:#7fe3dc;
+  --good:#6ee098;
+  --danger:#f06d63;
+  --purple:#c084fc;
+  --wood:#a3d977;
+  --meat:#fb7185;
+  --ore:#cbd5e1;
+  --text:#f3f9fb;
+  --muted:#aec7c2;
+  --wind-x:4px;--wind-y:0px;--wave-x:26px;--wave-y:0px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer}
+
+#viewport{position:fixed;inset:0;overflow:hidden;background:#061624;touch-action:none}
+#mapWorld{position:absolute;width:max(100vw,200vh);aspect-ratio:2/1;left:50%;top:50%;transform:translate3d(-50%,-50%,0) scale3d(1,1,1);transform-origin:center;will-change:transform;backface-visibility:hidden}
+#mapWorld img,#mapOverlay{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mapWorld img{pointer-events:none;-webkit-user-drag:none}
+#mapOverlay{overflow:visible}
+
+/* باد درختان و موج آب آزاد */
+.wind-phase-a{will-change:transform;animation:canopySway 3.5s ease-in-out infinite alternate}
+.wind-phase-b{will-change:transform;animation:canopySway 4.2s ease-in-out -1.5s infinite alternate}
+.wind-phase-c{will-change:transform;animation:canopySway 3.8s ease-in-out -2.6s infinite alternate}
+@keyframes canopySway{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--wind-x),var(--wind-y),0)}}
+
+.ocean-wave{fill:none;stroke:#9ce4e8;stroke-width:2.2;stroke-linecap:round}
+.wave-phase-a{will-change:transform,opacity;animation:waveGlide 5.2s ease-in-out infinite}
+.wave-phase-b{will-change:transform,opacity;animation:waveGlide 5.8s ease-in-out -2.7s infinite}
+@keyframes waveGlide{0%{transform:translate3d(0,0,0);opacity:0}30%{opacity:.32}70%{opacity:.24}100%{transform:translate3d(var(--wave-x),var(--wave-y),0);opacity:0}}
+
+/* موج‌های جهت‌دار ساحلی به سمت خشکی */
+.shore-wave{fill:none;stroke:#d6f7f9;stroke-width:2.8;stroke-linecap:round;will-change:transform,opacity}
+.shore-foam{fill:none;stroke:#ffffff;stroke-width:1.7;stroke-linecap:round;will-change:transform,opacity}
+.shore-p0{animation:shoreRollIn 3.4s ease-out infinite}
+.shore-p1{animation:shoreRollIn 3.4s ease-out -0.85s infinite}
+.shore-p2{animation:shoreRollIn 3.4s ease-out -1.7s infinite}
+.shore-p3{animation:shoreRollIn 3.4s ease-out -2.55s infinite}
+@keyframes shoreRollIn{
+  0%{transform:translate3d(0,-24px,0) scaleX(0.84);opacity:0}
+  25%{opacity:0.42}
+  72%{transform:translate3d(0,-2px,0) scaleX(1.06);opacity:0.78}
+  88%{transform:translate3d(0,1px,0) scaleX(1.12);opacity:0.55}
+  100%{transform:translate3d(0,-3px,0) scaleX(0.95);opacity:0}
+}
+
+/* انیمیشن زنده بال‌زدن و شنای موجودات افسانه‌ای */
+.myth-wing-l{transform-origin:0 0;animation:flapL 0.72s ease-in-out infinite alternate}
+.myth-wing-r{transform-origin:0 0;animation:flapR 0.72s ease-in-out infinite alternate}
+.myth-tail{transform-origin:-12px 0;animation:tailSway 1.1s ease-in-out infinite alternate}
+.myth-head{transform-origin:10px 0;animation:headBob 1.8s ease-in-out infinite alternate}
+@keyframes flapL{0%{transform:scaleY(1) rotate(0deg)}100%{transform:scaleY(0.76) rotate(7deg)}}
+@keyframes flapR{0%{transform:scaleY(1) rotate(0deg)}100%{transform:scaleY(0.76) rotate(-7deg)}}
+@keyframes tailSway{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+@keyframes headBob{0%{transform:rotate(-5deg)}100%{transform:rotate(5deg)}}
+
+/* انیمیشن کار کردن شکارچی و نجار */
+.worker-working{animation:workPulse 0.36s ease-in-out infinite alternate}
+@keyframes workPulse{0%{transform:scale(0.94)}100%{transform:scale(1.14)}}
+
+/* مرز ۲۰۴ کشور (بدون هیچ نوشته روی نقشه) */
+.country-poly{fill:rgba(255,255,255,0.008);stroke:rgba(248,236,198,0.32);stroke-width:2.3;stroke-linejoin:round;cursor:pointer;transition:fill .15s,stroke .15s}
+.country-poly:hover{fill:rgba(255,243,200,0.16);stroke:rgba(255,248,214,0.85);stroke-width:3.8}
+.country-poly.owned{fill:rgba(52,211,153,0.24);stroke:rgba(110,231,183,0.85);stroke-width:3.4}
+.country-poly.enemy{fill:rgba(239,68,68,0.24);stroke:rgba(252,165,165,0.85);stroke-width:3.4}
+.country-poly.selected{fill:rgba(255,255,255,0.22);stroke:#ffffff;stroke-width:5}
+
+/* مسیرها */
+.preview-route{fill:none;stroke:var(--cyan);stroke-width:8;stroke-dasharray:20 12;stroke-linecap:round;stroke-linejoin:round;animation:routeFlow .85s linear infinite;pointer-events:none}
+.preview-route.land{stroke:#f4c063;stroke-dasharray:12 10}
+.active-route{fill:none;stroke:rgba(127,227,220,0.68);stroke-width:5.5;stroke-dasharray:16 12;stroke-linecap:round;stroke-linejoin:round;animation:routeFlow 1.05s linear infinite;pointer-events:none}
+.active-route.returning{stroke:rgba(244,192,99,0.85)}
+.active-route.land{stroke:rgba(244,192,99,0.75);stroke-dasharray:10 9}
+.active-route.enemy{stroke:rgba(240,109,99,0.65)}
+.active-route.hunt{stroke:rgba(253,224,71,0.9);stroke-dasharray:12 8}
+@keyframes routeFlow{to{stroke-dashoffset:-64}}
+
+.float-pop{font-size:28px;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:#061624;stroke-width:7px;pointer-events:none;animation:popRise 1.75s ease-out forwards}
+@keyframes popRise{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-64px)}}
+
+/* هدر بالای صفحه */
+#topHud{position:fixed;top:0;left:0;right:0;z-index:20;padding:calc(7px + env(safe-area-inset-top,0px)) 10px 7px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;pointer-events:none;background:linear-gradient(180deg,rgba(4,15,24,0.94),rgba(4,15,24,0.42) 78%,transparent)}
+.hud-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap;pointer-events:auto}
+.pill{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,0.35);font-variant-numeric:tabular-nums}
+.pill b{font-size:12.5px}
+.pill.gold b{color:var(--gold)}
+.pill.meat b{color:var(--meat)}
+.pill.wood b{color:var(--wood)}
+.pill.ore b{color:var(--ore)}
+.pill.ports b{color:var(--good)}
+.pill.tehran{border-color:rgba(244,192,99,0.55);color:#fff2cc}
+.pill.current{border-color:rgba(127,227,220,0.55);color:#d7faf7;cursor:pointer}
+.pill.current small{color:var(--gold);font-size:10px}
+.icon-btn{padding:5px 9px;border-radius:999px;background:var(--glass);border:1px solid var(--line);color:var(--text);font-size:11px;font-weight:800}
+.icon-btn.accent{border-color:rgba(244,192,99,0.65);color:var(--gold)}
+.icon-btn.event-trigger{border-color:rgba(192,132,252,0.75);background:linear-gradient(135deg,rgba(88,28,135,0.75),rgba(30,27,75,0.85));color:#f3e8ff}
+.icon-btn.event-trigger.active{border-color:#fde047;color:#fef08a;box-shadow:0 0 14px rgba(250,204,21,0.55)}
+
+/* بنر ایونت شکار افسانه‌ای */
+#eventBanner{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-10px);z-index:32;background:linear-gradient(135deg,rgba(124,45,18,0.86),rgba(88,28,135,0.86));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(253,224,71,0.75);color:#fffbeb;padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:800;display:flex;align-items:center;gap:8px;box-shadow:0 8px 26px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.35);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:94vw;white-space:nowrap}
+#eventBanner.active{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+
+/* ================= پنجره کوچیک سبک لیکویید گلس (Liquid Glass) متصل به کشور با تیزی اشاره‌گر ================= */
+#countryPopover{
+  position:fixed;
+  z-index:42;
+  width:274px;
+  max-width:calc(100vw - 24px);
+  padding:11px 12px;
+  border-radius:18px;
+  /* Liquid Glass multi-layer translucency & specular refraction */
+  background:linear-gradient(145deg, rgba(255,255,255,0.20) 0%, rgba(18,52,74,0.54) 38%, rgba(7,22,36,0.74) 100%);
+  backdrop-filter:blur(24px) saturate(190%);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);
+  border:1px solid rgba(255,255,255,0.34);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,0.48),
+    inset 0 -1px 2px rgba(127,227,220,0.22),
+    0 18px 42px rgba(0,0,0,0.58),
+    0 0 24px rgba(127,227,220,0.14);
+  color:#f5fbff;
+  opacity:0;
+  pointer-events:none;
+  transform:scale(0.86);
+  transition:opacity .18s cubic-bezier(.22,1.25,.36,1), transform .2s cubic-bezier(.22,1.25,.36,1);
+}
+#countryPopover.open{
+  opacity:1;
+  pointer-events:auto;
+  transform:scale(1);
+}
+/* درخشش شیشه‌ای بالای پنجره */
+#countryPopover::before{
+  content:"";
+  position:absolute;
+  inset:1px 1px auto 1px;
+  height:36%;
+  border-radius:17px 17px 50% 50%;
+  background:linear-gradient(180deg,rgba(255,255,255,0.22),rgba(255,255,255,0));
+  pointer-events:none;
+}
+/* تیزی اشاره‌گر به سمت کشور */
+.lg-tail{
+  position:absolute;
+  width:15px;
+  height:15px;
+  background:linear-gradient(135deg, rgba(255,255,255,0.24), rgba(12,38,56,0.82));
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border-right:1px solid rgba(255,255,255,0.36);
+  border-bottom:1px solid rgba(255,255,255,0.36);
+  transform:rotate(45deg);
+  pointer-events:none;
+  box-shadow:3px 3px 8px rgba(0,0,0,0.3);
+}
+#countryPopover.place-top .lg-tail{
+  bottom:-8px;
+  left:var(--tail-x, 50%);
+  margin-left:-7.5px;
+  transform:rotate(45deg);
+}
+#countryPopover.place-bottom .lg-tail{
+  top:-8px;
+  left:var(--tail-x, 50%);
+  margin-left:-7.5px;
+  transform:rotate(225deg);
+}
+#countryPopover.place-left .lg-tail{
+  right:-8px;
+  top:var(--tail-y, 50%);
+  margin-top:-7.5px;
+  transform:rotate(-45deg);
+}
+#countryPopover.place-right .lg-tail{
+  left:-8px;
+  top:var(--tail-y, 50%);
+  margin-top:-7.5px;
+  transform:rotate(135deg);
+}
+
+.lg-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:7px}
+.lg-title{font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.5)}
+.lg-sub{font-size:9.5px;color:#b8f0ea;margin-top:1px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.lg-badge{font-size:8.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.25)}
+.lg-badge.owned{background:rgba(52,211,153,0.26);border-color:rgba(110,231,183,0.65);color:#bbf7d0}
+.lg-badge.enemy{background:rgba(239,68,68,0.26);border-color:rgba(252,165,165,0.65);color:#fecaca}
+.lg-close{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.26);border-radius:999px;color:#fff;width:22px;height:22px;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.lg-clocks{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}
+.lg-cbox{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:4px 6px;text-align:center}
+.lg-cbox span{display:block;font-size:8.5px;color:#c7deda}
+.lg-cbox b{display:block;font-size:12.5px;color:#fff;direction:ltr;font-variant-numeric:tabular-nums}
+.lg-cbox.tehran b{color:#fde68a}
+
+.lg-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;font-size:9.8px}
+.lg-cell{background:rgba(4,16,26,0.34);border:1px solid rgba(255,255,255,0.14);border-radius:9px;padding:4.5px 6.5px;line-height:1.4}
+.lg-cell.full{grid-column:span 2}
+.lg-cell small{display:block;font-size:8.2px;color:#a9ccc7;margin-bottom:1px}
+.lg-cell .val{color:#f5fbff;font-weight:700}
+
+/* استایل خط‌خورده و محرمانه برای مشخصات استراتژیک کشورهای غیرخودی */
+.lg-cell.is-classified{
+  background:rgba(30,14,22,0.36);
+  border-color:rgba(248,113,113,0.28);
+}
+.redacted-line{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:rgba(252,165,165,0.78);
+  text-decoration:line-through;
+  text-decoration-thickness:1.8px;
+  text-decoration-color:rgba(248,113,113,0.92);
+  font-size:9.2px;
+  font-weight:700;
+  letter-spacing:0.2px;
+}
+.redacted-mask{
+  display:inline-block;
+  width:42px;
+  height:7px;
+  border-radius:3px;
+  background:repeating-linear-gradient(125deg,rgba(255,255,255,0.22) 0 4px,rgba(248,113,113,0.35) 4px 8px);
+  vertical-align:middle;
+}
+
+.lg-actions{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.lg-btn{padding:6px 4px;border-radius:9px;border:1px solid rgba(255,255,255,0.26);background:rgba(255,255,255,0.12);color:#fff;font-size:9.5px;font-weight:800;white-space:nowrap}
+.lg-btn.gold{background:rgba(244,192,99,0.24);border-color:rgba(244,192,99,0.65);color:#fef08a}
+.lg-btn:active{transform:scale(0.95)}
+
+/* پنل کاروان‌ها */
+#convoysPanel{position:fixed;left:12px;top:calc(54px + env(safe-area-inset-top,0px));z-index:26;width:min(315px,calc(100vw - 24px));max-height:42vh;overflow-y:auto;background:rgba(7,23,36,0.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(127,227,220,0.45);border-radius:14px;padding:9px 10px;box-shadow:0 12px 32px rgba(0,0,0,0.6);display:none}
+#convoysPanel.open{display:block}
+.cv-head{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px}
+.cv-item{background:rgba(4,15,24,0.82);border:1px solid rgba(165,212,208,0.2);border-radius:9px;padding:6px 8px;margin-bottom:5px;font-size:10px;line-height:1.6}
+.cv-item strong{color:#fff;font-size:10.5px}
+.cv-times{display:flex;justify-content:space-between;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:2px}
+
+#toast{position:fixed;top:calc(92px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-8px);z-index:60;background:rgba(7,26,40,0.96);border:1px solid var(--gold);color:#fff7e2;padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#resetZoomBtn{position:fixed;right:12px;bottom:calc(126px + env(safe-area-inset-bottom,0px));z-index:22;width:38px;height:38px;border-radius:50%;background:var(--glass);border:1px solid var(--line);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center}
+
+/* سینی کارت‌های زنده */
+#cardDock{position:fixed;left:0;right:0;bottom:0;z-index:25;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(4,15,24,0.97) 58%,rgba(4,15,24,0.42) 86%,transparent);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+#cardHint{font-size:10.5px;color:#d6eee9;background:rgba(6,22,34,0.88);padding:3px 11px;border-radius:999px;border:1px solid rgba(127,227,220,0.28);pointer-events:auto;max-width:95vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hand{width:min(820px,100%);display:flex;justify-content:center;gap:5px;pointer-events:auto}
+.card{flex:1;max-width:104px;position:relative;height:90px;padding:5px 3px;border-radius:11px;border:1.5px solid rgba(244,192,99,0.5);background:linear-gradient(160deg,#153a4d,#091e2b);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;touch-action:none;box-shadow:0 6px 14px rgba(0,0,0,0.45);transition:transform .14s,border-color .14s,opacity .14s}
+.card.selected{transform:translateY(-8px);border-color:#fff;box-shadow:0 0 18px rgba(244,192,99,0.8)}
+.card.is-dragging{opacity:0.35;transform:scale(0.94)}
+.card.cant-afford{opacity:0.45;filter:grayscale(0.45)}
+.card.type-scout{border-color:rgba(127,227,220,0.75)}
+.card.type-trade{border-color:rgba(244,192,99,0.78)}
+.card.type-caravan{border-color:rgba(251,191,36,0.78)}
+.card.type-war{border-color:rgba(240,109,99,0.78)}
+.card.type-hunter{border-color:rgba(251,113,133,0.82)}
+.card.type-carpenter{border-color:rgba(163,217,119,0.82)}
+.card.type-build{border-color:rgba(110,224,152,0.82)}
+.card.type-event-hunter{
+  border-color:#fde047;
+  background:linear-gradient(155deg,#6d28d9,#9a3412);
+  box-shadow:0 0 18px rgba(250,204,21,0.75);
+  animation:eventCardGlow 1.3s ease-in-out infinite;
+}
+.card.hidden-event{display:none}
+@keyframes eventCardGlow{0%,100%{box-shadow:0 0 12px rgba(250,204,21,0.55)}50%{box-shadow:0 0 24px rgba(253,224,71,0.95)}}
+
+.card-cost{position:absolute;top:3px;right:3px;background:rgba(4,16,26,0.92);border:1px solid rgba(244,192,99,0.55);color:var(--gold);font-size:8.8px;font-weight:900;padding:0.5px 4px;border-radius:999px;direction:ltr;pointer-events:none}
+.card-icon{font-size:21px;margin-top:11px;line-height:1;pointer-events:none}
+.card-name{font-size:9px;font-weight:800;line-height:1.15;pointer-events:none}
+.card-sub{font-size:7.8px;color:var(--muted);white-space:nowrap;pointer-events:none}
+
+#dragGhost{position:fixed;top:0;left:0;z-index:120;pointer-events:none;display:none;width:86px;will-change:transform}
+#dragGhost.active{display:block}
+#dragGhost .card{width:86px;height:94px;border-color:#fff;box-shadow:0 14px 28px rgba(0,0,0,0.78);opacity:1 !important;filter:none !important;transform:none !important}
+
+/* مودال‌ها */
+.modal{position:fixed;inset:0;z-index:95;background:rgba(3,12,20,0.82);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{width:min(400px,100%);max-height:85vh;overflow-y:auto;background:linear-gradient(160deg,#123244,#071a26);border:1.5px solid var(--gold);border-radius:18px;padding:16px;text-align:right;box-shadow:0 18px 45px rgba(0,0,0,0.75)}
+.modal-box h2{color:var(--gold);font-size:16.5px;margin-bottom:8px;text-align:center}
+.modal-list{display:flex;flex-direction:column;gap:7px;margin:10px 0 14px}
+.modal-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(4,15,24,0.76);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-size:11.5px}
+.modal-row small{display:block;color:var(--muted);font-size:9.8px;margin-top:2px}
+.modal-row.unlocked{border-color:var(--gold);background:rgba(110,74,18,0.28)}
+.mini-act{padding:6px 10px;border:0;border-radius:8px;background:linear-gradient(90deg,#f4c063,#e5a23c);color:#071a26;font-size:11px;font-weight:900;white-space:nowrap}
+.mini-act:disabled{opacity:.4;cursor:not-allowed}
+.primary-btn{width:100%;padding:9px;border:0;border-radius:11px;background:linear-gradient(90deg,#f4c063,#e5a23c);color:#071a26;font-size:13px;font-weight:900}
+
+@media(max-width:680px){
+  #hand{gap:3.5px}
+  .card{height:76px;padding:4px 2px;border-radius:9px}
+  .card-icon{font-size:18px;margin-top:9px}
+  .card-name{font-size:7.6px}
+  .card-sub{display:none}
+  .pill{padding:3px 6px;font-size:10px}
+  .pill b{font-size:10.5px}
+  #countryPopover{width:248px;padding:9px 10px}
+  #resetZoomBtn{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+}
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="mapWorld">
+    <img src="./world-map.jpg" alt="نقشه واقع‌گرایانه جهان" decoding="async" />
+    <svg id="mapOverlay" viewBox="0 0 4096 2048">
+      <defs>
+        <linearGradient id="woodHull" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9e5d2e"/><stop offset="55%" stop-color="#693817"/><stop offset="100%" stop-color="#361a08"/>
+        </linearGradient>
+        <linearGradient id="warHull" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#47667d"/><stop offset="55%" stop-color="#1e384d"/><stop offset="100%" stop-color="#0c1a26"/>
+        </linearGradient>
+        <linearGradient id="enemyHull" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#8c2626"/><stop offset="55%" stop-color="#451010"/><stop offset="100%" stop-color="#1c0507"/>
+        </linearGradient>
+        <linearGradient id="sailLight" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="58%" stop-color="#f5ecd6"/><stop offset="100%" stop-color="#cbb892"/>
+        </linearGradient>
+        <linearGradient id="sailRed" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0%" stop-color="#fca5a5"/><stop offset="60%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#450a0a"/>
+        </linearGradient>
+      </defs>
+      <g id="countriesLayer"></g>
+      <g id="monumentsLayer" style="pointer-events:none"></g>
+      <g id="routesLayer" style="pointer-events:none"></g>
+      <path id="previewRoute" class="preview-route" d="" style="display:none" />
+      <g id="workersLayer" style="pointer-events:none"></g>
+      <g id="unitsLayer" style="pointer-events:none"></g>
+      <g id="fxLayer" style="pointer-events:none"></g>
+    </svg>
+  </div>
+</div>
+
+<header id="topHud">
+  <div class="hud-group">
+    <div class="pill gold" title="طلا">🪙 <b id="goldVal">340</b></div>
+    <div class="pill meat" title="انبار گوشت مقر">🥩 <b id="meatVal">30</b></div>
+    <div class="pill wood" title="انبار چوب مقر">🪵 <b id="woodVal">70</b></div>
+    <div class="pill ore" title="سنگ معدن">⛏️ <b id="oreVal">50</b></div>
+    <div class="pill ports" title="کشورهای تحت سلطه شما">👑 <b id="ownedVal">1/204</b></div>
+  </div>
+  <div class="hud-group">
+    <div class="pill tehran" title="ساعت واقعی لحظه‌ای تهران">🕒 <b id="tehranTime">--:--:--</b></div>
+    <button class="pill current" id="currentPill" type="button" title="کلیک برای تغییر جریان (۶۰ طلا)">🌊 <b>شرق‌سو →</b> <small>(45ث)</small></button>
+    <button class="icon-btn event-trigger" id="eventTriggerBtn" type="button" title="آغاز ایونت شکار افسانه‌ای">⚡ ایونت</button>
+    <button class="icon-btn accent" id="convoysBtn" type="button" title="زمان‌بندی ناوگان‌ها">⏱ <span id="convoyCount">0</span></button>
+    <button class="icon-btn accent" id="achBtn" type="button" title="اچیومنت‌ها">🏆 <span id="achCount">0</span></button>
+    <button class="icon-btn" id="helpBtn" type="button">؟</button>
+  </div>
+</header>
+
+<div id="eventBanner">
+  <span id="eventBannerText">🔥 ایونت ویژه شکار افسانه‌ای فعال شد!</span>
+</div>
+
+<!-- پنجره کوچیک لیکویید گلس با تیزی اشاره‌گر به کشور انتخابی -->
+<aside id="countryPopover" class="place-top" aria-label="اطلاعات کشور">
+  <div class="lg-tail"></div>
+  <div class="lg-head">
+    <div>
+      <div class="lg-title" id="lgName">—</div>
+      <div class="lg-sub">
+        <span id="lgCont">—</span>
+        <span class="lg-badge" id="lgOwnerBadge">—</span>
+      </div>
+    </div>
+    <button class="lg-close" id="lgClose" type="button" aria-label="بستن">×</button>
+  </div>
+  <div class="lg-clocks">
+    <div class="lg-cbox">
+      <span id="lgTzLabel">زمان محلی</span>
+      <b id="lgLocalTime">--:--:--</b>
+    </div>
+    <div class="lg-cbox tehran">
+      <span>وقت تهران</span>
+      <b id="lgTehranTime">--:--:--</b>
+    </div>
+  </div>
+  <div class="lg-grid">
+    <div class="lg-cell"><small>زبان</small><span class="val" id="lgLang">—</span></div>
+    <div class="lg-cell" id="lgPopCell"><small>جمعیت (استراتژیک)</small><span class="val" id="lgPop">—</span></div>
+    <div class="lg-cell full"><small>فرهنگ و آیین</small><span class="val" id="lgCulture">—</span></div>
+    <div class="lg-cell full"><small>اقلیم و جغرافیا</small><span class="val" id="lgBiome">—</span></div>
+    <div class="lg-cell" id="lgResCell"><small>منابع استراتژیک</small><span class="val" id="lgRes">—</span></div>
+    <div class="lg-cell" id="lgDefCell"><small>توان دفاعی</small><span class="val" id="lgDef">—</span></div>
+    <div class="lg-cell full" id="lgTraitCell"><small>مشخصات راهبردی و حکومت</small><span class="val" id="lgTraits">—</span></div>
+  </div>
+  <div class="lg-actions">
+    <button class="lg-btn" id="lgSeaBtn" type="button">⛵ ناوگان</button>
+    <button class="lg-btn" id="lgLandBtn" type="button">🐪 کاروان</button>
+    <button class="lg-btn gold" id="lgMainActBtn" type="button">🏛️ بنا</button>
+  </div>
+</aside>
+
+<!-- پنل زمان‌بندی ناوگان‌ها -->
+<aside id="convoysPanel">
+  <div class="cv-head">
+    <span>⏱ زمان‌بندی واقعی ناوگان‌ها و کاروان‌ها</span>
+    <button class="lg-close" id="cvClose" type="button">×</button>
+  </div>
+  <div id="convoysList"></div>
+</aside>
+
+<div id="toast"></div>
+<button id="resetZoomBtn" type="button" title="بازنشانی نما">⌖</button>
+
+<section id="cardDock">
+  <div id="cardHint">روی هر کشور تپ کن تا پنجرهٔ شیشه‌ای مشخصاتش باز شود؛ شکارچی و نجار را هرجای نقشه رها کن!</div>
+  <div id="hand"></div>
+</section>
+
+<div id="dragGhost"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h2 id="modalTitle">عنوان</h2>
+    <div id="modalContent"></div>
+    <button class="primary-btn" id="modalCloseBtn" type="button">بستن</button>
+  </div>
+</div>
+
+<script src="./world-data.js"></script>
+<script src="./navigation.js"></script>
+<script src="./topdown-life.js" defer></script>
+<script>
+(() => {
+  "use strict";
+  const tg = window.Telegram?.WebApp;
+  if (tg) { try { tg.ready(); tg.expand(); tg.disableVerticalSwipes?.(); } catch {} }
+
+  const WORLD = window.MERIDIAN_WORLD;
+  if (!WORLD) return;
+  const COUNTRIES = WORLD.countries;
+  const BY_ID = new Map(COUNTRIES.map(c => [c.id, c]));
+
+  // Parse SVG paths into numeric polygons ONCE for 100% accurate tap hit-testing!
+  for (const c of COUNTRIES) {
+    const nums = c.d.match(/-?\d+(\.\d+)?/g);
+    const pts = [];
+    if (nums) {
+      for (let i = 0; i < nums.length - 1; i += 2) pts.push([+nums[i], +nums[i + 1]]);
+    }
+    c.pts = pts;
+  }
+
+  function pointInPoly(px, py, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+
+  function findCountryAt(wx, wy) {
+    for (let i = 0; i < COUNTRIES.length; i++) {
+      const c = COUNTRIES[i];
+      if (Math.abs(c.x - wx) > 260 || Math.abs(c.y - wy) > 260) continue;
+      if (pointInPoly(wx, wy, c.pts)) return c;
+    }
+    return null;
+  }
+
+  const $ = id => document.getElementById(id);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const fa = n => String(Math.floor(n)).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+  const CURRENTS = [
+    { name: "شرق‌سو →", dx: 1, dy: 0 },
+    { name: "جنوب‌شرقی ↘", dx: 0.71, dy: 0.71 },
+    { name: "غرب‌سو ←", dx: -1, dy: 0 },
+    { name: "شمال‌غربی ↖", dx: -0.71, dy: -0.71 }
+  ];
+
+  const CARDS = [
+    { id: "scout",        name: "ناو اکتشاف",   sub: "دریایی + تصرف",  icon: "🧭", cost: 40, type: "type-scout",        target: "country" },
+    { id: "trade",        name: "گالئون تجاری", sub: "سود رفت‌وبرگشت", icon: "⛵", cost: 55, type: "type-trade",        target: "country" },
+    { id: "caravan",      name: "کاروان زمینی", sub: "مسیر هم‌قاره",  icon: "🐪", cost: 45, type: "type-caravan",      target: "country" },
+    { id: "war",          name: "ناو تهاجمی",   sub: "نبرد و تصرف",   icon: "⚔️", cost: 85, type: "type-war",          target: "country" },
+    { id: "hunter",       name: "شکارچی",       sub: "شکار → گوشت",   icon: "🏹", cost: 50, type: "type-hunter",       target: "anywhere" },
+    { id: "carpenter",    name: "نجار",         sub: "درخت → چوب",    icon: "🪓", cost: 50, type: "type-carpenter",    target: "anywhere" },
+    { id: "build",        name: "بنای باستانی", sub: "ارگ و معبد",    icon: "🏛️", cost: 90, type: "type-build",        target: "country" },
+    { id: "event_hunter", name: "شکارچی ویژه",  sub: "مخصوص ایونت!",  icon: "⚡", cost: 0,  type: "type-event-hunter", target: "mythic", eventOnly: true }
+  ];
+
+  const MONUMENTS = [
+    { id: "citadel",     name: "ارگ باستانی سنگ‌دژ",   gold: 90,  wood: 30, ore: 30, desc: "دژ دفاعی کهن؛ +۱۵ طلا در هر چرخه و تقویت دفاع", icon: "🏰" },
+    { id: "lighthouse",  name: "فانوس کبیر اقیانوس",    gold: 100, wood: 35, ore: 20, desc: "سرعت کل ناوگان شما را ۲۰٪ افزایش می‌دهد", icon: "🗼" },
+    { id: "observatory", name: "رصدخانهٔ ستاره‌شمار",   gold: 110, wood: 20, ore: 40, desc: "سنجش دقیق جریان‌ها و +۲۰ طلا در هر چرخه", icon: "🔭" },
+    { id: "forge",       name: "کورهٔ اساطیری میتریل",  gold: 120, wood: 25, ore: 45, desc: "تولید خودکار +۸ سنگ معدن و +۱۰ طلا", icon: "🔥" },
+    { id: "grove",       name: "معبد جنگل کهن",         gold: 95,  wood: 45, ore: 10, desc: "تولید خودکار +۱۰ چوب و آرامش طبیعت", icon: "🌳" }
+  ];
+
+  const ACHIEVEMENTS = [
+    { id: "simurgh",      name: "شکارچی سیمرغ زرین",      desc: "در ایونت ویژه با شکارچی مخصوص سیمرغ را شکار کن" },
+    { id: "leviathan",    name: "فاتح لویاتان اعماق",     desc: "در ایونت ویژه لویاتان اعماق را شکست بده" },
+    { id: "jade_wyrm",    name: "اژدهاکش خاور",           desc: "در ایونت ویژه اژدهای یشم را شکار کن" },
+    { id: "crystal_stag", name: "نگهبان گوزن بلورین",     desc: "در ایونت ویژه گوزن بلورین را شکار کن" },
+    { id: "architect",    name: "معمار باستانی",          desc: "۳ بنای افسانه‌ای در قلمرو خود بساز" },
+    { id: "empire5",      name: "بنیان‌گذار ائتلاف",      desc: "بر ۵ کشور مختلف مسلط شو" }
+  ];
+
+  function formatTehranClock(dateObj) {
+    try {
+      return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).format(dateObj);
+    } catch {
+      const t = new Date(dateObj.getTime() + 3.5 * 3600000);
+      return t.toISOString().slice(11, 19);
+    }
+  }
+
+  function formatOffsetClock(dateObj, offsetHours) {
+    const shifted = new Date(dateObj.getTime() + offsetHours * 3600000);
+    return `${String(shifted.getUTCHours()).padStart(2, "0")}:${String(shifted.getUTCMinutes()).padStart(2, "0")}:${String(shifted.getUTCSeconds()).padStart(2, "0")}`;
+  }
+
+  let state = null;
+  let activeUnits = [];
+  let activeWorkers = []; // Autonomous Hunters & Carpenters!
+  let activeMythicEvent = null; // { mythicId, mythicName, endsAt, chargesLeft }
+  let selectedCardId = null;
+  let inspectedCountryId = null;
+  let toastTimer = null;
+  let activeCardDrag = null;
+
+  function cancelCardDrag() {
+    if (!activeCardDrag) return;
+    activeCardDrag.btnEl?.classList.remove("is-dragging");
+    activeCardDrag = null;
+    $("dragGhost").classList.remove("active");
+    $("dragGhost").innerHTML = "";
+    $("previewRoute").style.display = "none";
+  }
+
+  function initGame() {
+    cancelCardDrag();
+    state = {
+      gold: 360, meat: 30, wood: 70, ore: 50,
+      owned: ["capital"],
+      enemyOwned: ["north_port"],
+      monuments: {},
+      achievements: [],
+      currentIdx: 0,
+      nextShiftAt: performance.now() + 45000,
+      nextAutoEventAt: performance.now() + 55000,
+      lastIncomeAt: performance.now(),
+      lastAiAt: performance.now() + 28000
+    };
+    activeUnits = [];
+    activeWorkers = [];
+    activeMythicEvent = null;
+    selectedCardId = null;
+    inspectedCountryId = null;
+    $("routesLayer").innerHTML = "";
+    $("workersLayer").innerHTML = "";
+    $("unitsLayer").innerHTML = "";
+    $("monumentsLayer").innerHTML = "";
+    $("fxLayer").innerHTML = "";
+    $("eventBanner").classList.remove("active");
+    $("eventTriggerBtn").classList.remove("active");
+    window.MeridianNature?.resetMythics?.();
+    syncWind();
+    buildStaticCountriesLayer();
+    buildHandOnce();
+    syncUiState();
+  }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3100);
+  }
+
+  function spawnFloat(x, y, text, color = "#f4c063") {
+    const t = document.createElementNS(svgNS, "text");
+    t.setAttribute("x", x);
+    t.setAttribute("y", y - 22);
+    t.setAttribute("fill", color);
+    t.setAttribute("class", "float-pop");
+    t.textContent = text;
+    $("fxLayer").appendChild(t);
+    setTimeout(() => t.remove(), 1750);
+  }
+
+  function unlockAchievement(id) {
+    if (state.achievements.includes(id)) return;
+    state.achievements.push(id);
+    const a = ACHIEVEMENTS.find(x => x.id === id);
+    if (a) showToast(`🏆 اچیومنت باز شد: ${a.name}!`);
+    syncHud();
+  }
+
+  function syncWind() {
+    const flow = CURRENTS[state.currentIdx];
+    window.MeridianNature?.setWind?.(flow.dx, flow.dy, 1);
+  }
+
+  // ==================== ایونت شکار موجودات افسانه‌ای ====================
+  function startMythicHuntEvent() {
+    const aliveMythics = (window.MeridianNature?.mythics || []).filter(m => m.alive);
+    if (!aliveMythics.length) {
+      showToast("همهٔ موجودات افسانه‌ای این جهان شکار شده‌اند!");
+      return;
+    }
+    const pick = aliveMythics[Math.floor(Math.random() * aliveMythics.length)];
+    activeMythicEvent = {
+      mythicId: pick.id,
+      mythicName: pick.name,
+      endsAt: performance.now() + 65000,
+      chargesLeft: 1
+    };
+    $("eventBanner").classList.add("active");
+    $("eventTriggerBtn").classList.add("active");
+    showToast(`🔥 ایونت شکار «${pick.name}» آغاز شد! کارت «⚡ شکارچی ویژه» به دستت اضافه شد.`);
+    syncHandClasses();
+  }
+
+  function endMythicHuntEvent(reason = "") {
+    if (!activeMythicEvent) return;
+    activeMythicEvent = null;
+    if (selectedCardId === "event_hunter") selectedCardId = null;
+    $("eventBanner").classList.remove("active");
+    $("eventTriggerBtn").classList.remove("active");
+    if (reason) showToast(reason);
+    syncHandClasses();
+  }
+
+  // ==================== نقشه ۲۰۴ کشور و پنجره Liquid Glass متصل به کشور ====================
+  function buildStaticCountriesLayer() {
+    const cLayer = $("countriesLayer");
+    cLayer.innerHTML = "";
+    for (const c of COUNTRIES) {
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", c.d);
+      path.setAttribute("class", "country-poly");
+      path.dataset.country = c.id;
+      cLayer.appendChild(path);
+    }
+  }
+
+  function worldToScreen(wx, wy) {
+    const r = $("mapWorld").getBoundingClientRect();
+    return {
+      x: r.left + (wx / WORLD.width) * r.width,
+      y: r.top + (wy / WORLD.height) * r.height
+    };
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const r = $("mapWorld").getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(WORLD.width, ((clientX - r.left) / r.width) * WORLD.width)),
+      y: Math.max(0, Math.min(WORLD.height, ((clientY - r.top) / r.height) * WORLD.height))
+    };
+  }
+
+  function closeCountryPopover() {
+    inspectedCountryId = null;
+    $("countryPopover").classList.remove("open");
+    syncCountryClasses();
+  }
+
+  // جایگذاری دقیق پنجره لیکویید گلس کنار کشور + چرخش خودکار تیزی (Arrow Tail) به سمت مرکز کشور!
+  function positionCountryPopover() {
+    if (!inspectedCountryId) return;
+    const c = BY_ID.get(inspectedCountryId);
+    const pop = $("countryPopover");
+    if (!c || !pop.classList.contains("open")) return;
+
+    const pt = worldToScreen(c.x, c.y);
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const pw = pop.offsetWidth || 268;
+    const ph = pop.offsetHeight || 280;
+    const topSafe = 62, bottomSafe = 112, pad = 12, gap = 16;
+
+    // Choose best placement around the country so popover never gets cut off
+    let place = "place-top";
+    let left = pt.x - pw / 2;
+    let top = pt.y - ph - gap;
+
+    if (top < topSafe) {
+      // Try below country
+      if (pt.y + gap + ph <= vh - bottomSafe) {
+        place = "place-bottom";
+        top = pt.y + gap;
+      } else if (pt.x + gap + pw <= vw - pad) {
+        place = "place-right";
+        left = pt.x + gap;
+        top = pt.y - ph / 2;
+      } else {
+        place = "place-left";
+        left = pt.x - pw - gap;
+        top = pt.y - ph / 2;
+      }
+    }
+
+    // Clamp cleanly inside safe viewport area
+    left = Math.max(pad, Math.min(vw - pw - pad, left));
+    top = Math.max(topSafe, Math.min(vh - bottomSafe - ph, top));
+
+    pop.classList.remove("place-top", "place-bottom", "place-left", "place-right");
+    pop.classList.add(place);
+    pop.style.left = `${left.toFixed(1)}px`;
+    pop.style.top = `${top.toFixed(1)}px`;
+
+    // Point the sharp Liquid Glass tail directly at the country coordinate!
+    if (place === "place-top" || place === "place-bottom") {
+      const tx = Math.max(20, Math.min(pw - 20, pt.x - left));
+      pop.style.setProperty("--tail-x", `${tx.toFixed(1)}px`);
+    } else {
+      const ty = Math.max(20, Math.min(ph - 20, pt.y - top));
+      pop.style.setProperty("--tail-y", `${ty.toFixed(1)}px`);
+    }
+  }
+
+  function redactedHtml(label = "محرمانه") {
+    return `<span class="redacted-line">🔒 ${label} <i class="redacted-mask"></i></span>`;
+  }
+
+  function inspectCountry(cid) {
+    const c = BY_ID.get(cid);
+    if (!c) return;
+    inspectedCountryId = cid;
+    const isOwned = state.owned.includes(cid);
+    const isEnemy = state.enemyOwned.includes(cid);
+
+    $("lgName").textContent = c.name;
+    $("lgCont").textContent = c.continentName;
+    const badge = $("lgOwnerBadge");
+    badge.className = "lg-badge " + (isOwned ? "owned" : isEnemy ? "enemy" : "");
+    badge.textContent = isOwned ? "تحت سلطه شما 👑" : (isEnemy ? "قلمرو حریف 🏴‍☠️" : "سرزمین آزاد");
+
+    $("lgTzLabel").textContent = `زمان محلی (${c.tzLabel})`;
+    $("lgLang").textContent = c.language;
+    $("lgCulture").textContent = c.culture;
+    $("lgBiome").textContent = `${c.biome} · ${c.climate}`;
+
+    // مشخصات استراتژیک: فقط برای کشورهای تحت سلطهٔ پلیر نمایش داده می‌شود و برای بقیه خط‌خورده و محرمانه است!
+    $("lgPopCell").classList.toggle("is-classified", !isOwned);
+    $("lgResCell").classList.toggle("is-classified", !isOwned);
+    $("lgDefCell").classList.toggle("is-classified", !isOwned);
+    $("lgTraitCell").classList.toggle("is-classified", !isOwned);
+
+    if (isOwned) {
+      $("lgPop").textContent = c.population;
+      $("lgRes").textContent = c.resource;
+      $("lgDef").textContent = c.defense || "پادگان سطح ۷۰٪";
+      const monId = state.monuments[cid];
+      const monTxt = monId ? (" · " + MONUMENTS.find(m => m.id === monId)?.name) : "";
+      $("lgTraits").textContent = `${c.government} · ${c.traits}${monTxt}`;
+      $("lgMainActBtn").textContent = "🏛️ بنا";
+    } else {
+      $("lgPop").innerHTML = redactedHtml("تعداد جمعیت");
+      $("lgRes").innerHTML = redactedHtml("ذخایر بومی");
+      $("lgDef").innerHTML = redactedHtml("توان دفاعی");
+      $("lgTraits").innerHTML = redactedHtml("اطلاعات راهبردی و نظام حکومتی");
+      $("lgMainActBtn").textContent = "⚔️ تصرف";
+    }
+
+    const pop = $("countryPopover");
+    pop.classList.add("open");
+    updateClocks();
+    syncCountryClasses();
+    // Position after opening so offsetWidth/offsetHeight are exact
+    requestAnimationFrame(positionCountryPopover);
+  }
+
+  function updateClocks() {
+    const now = new Date();
+    const tehranStr = formatTehranClock(now);
+    $("tehranTime").textContent = tehranStr;
+    if (inspectedCountryId) {
+      const c = BY_ID.get(inspectedCountryId);
+      if (c) {
+        $("lgTehranTime").textContent = tehranStr;
+        $("lgLocalTime").textContent = formatOffsetClock(now, c.tzOffset);
+      }
+    }
+  }
+
+  // ==================== سینی کارت‌ها و درگ سراسری ضدباگ ====================
+  function buildHandOnce() {
+    const hand = $("hand");
+    hand.innerHTML = CARDS.map(c => `
+      <button type="button" class="card ${c.type} ${c.eventOnly ? "hidden-event" : ""}" data-id="${c.id}">
+        <span class="card-cost">${c.cost === 0 ? "ویژه" : fa(c.cost)}</span>
+        <span class="card-icon">${c.icon}</span>
+        <span class="card-name">${c.name}</span>
+        <span class="card-sub">${c.sub}</span>
+      </button>
+    `).join("");
+
+    hand.querySelectorAll(".card").forEach(btn => {
+      btn.addEventListener("pointerdown", e => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.stopPropagation();
+        e.preventDefault();
+        cancelCardDrag();
+        activeCardDrag = {
+          pointerId: e.pointerId,
+          cardId: btn.dataset.id,
+          btnEl: btn,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+      });
+    });
+  }
+
+  window.addEventListener("pointermove", e => {
+    if (!activeCardDrag || e.pointerId !== activeCardDrag.pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - activeCardDrag.startX, dy = e.clientY - activeCardDrag.startY;
+    if (!activeCardDrag.moved && Math.hypot(dx, dy) > 10) {
+      activeCardDrag.moved = true;
+      selectedCardId = activeCardDrag.cardId;
+      activeCardDrag.btnEl.classList.add("is-dragging");
+      const ghost = $("dragGhost");
+      ghost.innerHTML = activeCardDrag.btnEl.outerHTML;
+      ghost.classList.add("active");
+      syncHandClasses();
+    }
+    if (activeCardDrag.moved) {
+      $("dragGhost").style.transform = `translate3d(${e.clientX - 43}px, ${e.clientY - 47}px, 0) scale(1.06) rotate(-4deg)`;
+      const wp = screenToWorld(e.clientX, e.clientY);
+      const hitC = findCountryAt(wp.x, wp.y);
+      previewRouteTo(activeCardDrag.cardId, hitC?.id || null);
+    }
+  }, { passive: false });
+
+  window.addEventListener("pointerup", e => {
+    if (!activeCardDrag || e.pointerId !== activeCardDrag.pointerId) return;
+    const { cardId, moved } = activeCardDrag;
+    cancelCardDrag();
+    if (moved) {
+      // Check if dropped above the card dock (onto map)
+      const dockTop = $("cardDock").getBoundingClientRect().top;
+      if (e.clientY < dockTop) {
+        const wp = screenToWorld(e.clientX, e.clientY);
+        handleCardPlacementAtPoint(cardId, wp.x, wp.y, e.clientX, e.clientY);
+      } else {
+        selectedCardId = null;
+        syncHandClasses();
+      }
+    } else {
+      selectedCardId = selectedCardId === cardId ? null : cardId;
+      syncHandClasses();
+    }
+  });
+
+  window.addEventListener("pointercancel", e => {
+    if (activeCardDrag && e.pointerId === activeCardDrag.pointerId) cancelCardDrag();
+  });
+  window.addEventListener("blur", cancelCardDrag);
+
+  function findMythicNear(wx, wy, radius = 64) {
+    const list = window.MeridianNature?.mythics || [];
+    for (const m of list) {
+      if (m.alive && Math.hypot(m.x - wx, m.y - wy) <= radius) return m;
+    }
+    return null;
+  }
+
+  function handleCardPlacementAtPoint(cardId, wx, wy, clientX, clientY) {
+    const mythicHit = findMythicNear(wx, wy, 70);
+
+    // ۱. شکارچی معمولی و نجار: هرجایی از مپ رها شوند اوکی است و خودکار کارشان را شروع می‌کنند!
+    if (cardId === "hunter") {
+      if (mythicHit) {
+        showToast("شکارچی معمولی نمی‌تواند موجودات افسانه‌ای را شکار کند! برای آن‌ها منتظر ایونت ویژه باش (شکارچی دنبال شکار عادی می‌رود).");
+      }
+      spawnAutonomousWorker("hunter", wx, wy);
+      return;
+    }
+    if (cardId === "carpenter") {
+      spawnAutonomousWorker("carpenter", wx, wy);
+      return;
+    }
+
+    // ۲. شکارچی ویژه ایونت (فقط برای شکار موجود افسانه‌ای فعال در ایونت!)
+    if (cardId === "event_hunter") {
+      if (!activeMythicEvent || activeMythicEvent.chargesLeft <= 0) {
+        showToast("ایونت شکار افسانه‌ای فعال نیست!");
+        return;
+      }
+      const targetM = mythicHit || (window.MeridianNature?.mythics || []).find(m => m.id === activeMythicEvent.mythicId && m.alive);
+      if (!targetM) {
+        showToast("موجود افسانه‌ای ایونت پیدا نشد!");
+        return;
+      }
+      if (targetM.id !== activeMythicEvent.mythicId) {
+        showToast(`در این ایونت فقط شکار «${activeMythicEvent.mythicName}» مجاز است!`);
+        return;
+      }
+      dispatchEventMythicHunter(targetM);
+      return;
+    }
+
+    // ۳. کارت‌های کشوری (ناو، کاروان، بنا)
+    const country = findCountryAt(wx, wy);
+    if (country) {
+      executeCardOnCountry(cardId, country.id);
+    } else {
+      showToast("این کارت را روی یکی از کشورها رها کن!");
+      selectedCardId = null;
+      syncHandClasses();
+    }
+  }
+
+  // ==================== سیستم شکارچی و نجار خودکار (Autonomous Workers) ====================
+  function getNearestHqWarehouse(x, y) {
+    let best = BY_ID.get("capital"), bestD = Infinity;
+    for (const id of state.owned) {
+      const c = BY_ID.get(id);
+      if (!c) continue;
+      const d = Math.hypot(c.x - x, c.y - y);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best || COUNTRIES[0];
+  }
+
+  function createWorkerSvg(role, carrying = false, onWater = false) {
+    const color = role === "hunter" ? "#16a34a" : "#b45309";
+    const hood  = role === "hunter" ? "#4ade80" : "#fbbf24";
+    const cargo = carrying
+      ? (role === "hunter"
+        ? `<circle cx="-8" cy="0" r="5" fill="#fb7185" stroke="#fff" stroke-width="1.2"/>`
+        : `<rect x="-12" y="-5" width="9" height="10" rx="2" fill="#a16207" stroke="#fde68a" stroke-width="1.2"/>`)
+      : "";
+    if (onWater) {
+      return `
+        <path d="M-8 -9 Q-18 -13 -26 -8 M-8 9 Q-18 13 -26 8" fill="none" stroke="#9ce8ee" stroke-width="1.8" opacity="0.55"/>
+        <ellipse cx="0" cy="3" rx="16" ry="7" fill="rgba(2,10,18,0.45)"/>
+        <path d="M16 0 C11 -7 -5 -8 -15 -4 L-17 0 L-15 4 C-5 8 11 7 16 0 Z" fill="#7c4a21" stroke="#e5c89e" stroke-width="1.4"/>
+        <circle cx="3" cy="0" r="5" fill="${color}" stroke="${hood}" stroke-width="1.6"/>
+        ${cargo}
+      `;
+    }
+    const tool = role === "hunter"
+      ? `<path d="M9 -7 Q15 0 9 7" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="-7" x2="9" y2="7" stroke="#ffffff" stroke-width="0.9"/>`
+      : `<line x1="6" y1="-8" x2="14" y2="5" stroke="#d6b485" stroke-width="2.2" stroke-linecap="round"/><path d="M12 2 L18 5 L14 9 Z" fill="#cbd5e1" stroke="#334155" stroke-width="0.9"/>`;
+    return `
+      <ellipse cx="1" cy="4" rx="11" ry="8" fill="rgba(0,0,0,0.38)"/>
+      <circle cx="0" cy="0" r="8.5" fill="${color}" stroke="#081a24" stroke-width="1.6"/>
+      <circle cx="2" cy="0" r="4.5" fill="${hood}"/>
+      ${tool}
+      ${cargo}
+    `;
+  }
+
+  function findNearestTargetForWorker(role, x, y) {
+    const pool = role === "hunter" ? (window.MeridianNature?.herds || []) : (window.MeridianNature?.trees || []);
+    let best = null, bestD = Infinity;
+    for (const item of pool) {
+      if (!item.alive) continue;
+      // Avoid picking an item already claimed by another worker
+      if (activeWorkers.some(w => w.targetRef === item)) continue;
+      const d = Math.hypot(item.x - x, item.y - y);
+      if (d < bestD) { bestD = d; best = item; }
+    }
+    return best;
+  }
+
+  function spawnAutonomousWorker(role, wx, wy) {
+    const c = CARDS.find(x => x.id === role);
+    if (!c) return;
+    if (state.gold < c.cost) {
+      showToast(`طلای کافی نداری! نیاز به ${fa(c.cost)} طلا`);
+      return;
+    }
+    state.gold -= c.cost;
+    selectedCardId = null;
+
+    const g = document.createElementNS(svgNS, "g");
+    const onWater = window.MeridianNavigation.isLandPoint(wx, wy) ? false : true;
+    g.innerHTML = createWorkerSvg(role, false, onWater);
+    g.setAttribute("transform", `translate(${wx.toFixed(1)} ${wy.toFixed(1)})`);
+    $("workersLayer").appendChild(g);
+
+    const w = {
+      id: Date.now() + Math.random(),
+      role, x: wx, y: wy,
+      phase: "seeking", // seeking -> working -> returning
+      targetRef: null,
+      hqRef: getNearestHqWarehouse(wx, wy),
+      workEndsAt: 0,
+      tripsLeft: 5,
+      carrying: false,
+      onWater,
+      speed: role === "hunter" ? 135 : 120,
+      el: g
+    };
+    activeWorkers.push(w);
+    spawnFloat(wx, wy, role === "hunter" ? "🏹 شکارچی در جستجوی شکار" : "🪓 نجار در جستجوی درخت", role === "hunter" ? "#fb7185" : "#a3d977");
+    showToast(role === "hunter"
+      ? "🏹 شکارچی رها شد؛ خودکار شکار پیدا می‌کند و گوشت را به انبار مقر می‌برد!"
+      : "🪓 نجار رها شد؛ خودکار درخت می‌بُرد و چوب را به انبار مقر می‌برد!");
+    syncUiState();
+  }
+
+  function updateWorkers(dt, now) {
+    for (let i = activeWorkers.length - 1; i >= 0; i--) {
+      const w = activeWorkers[i];
+
+      if (w.phase === "seeking") {
+        if (!w.targetRef || !w.targetRef.alive) {
+          w.targetRef = findNearestTargetForWorker(w.role, w.x, w.y);
+          if (!w.targetRef) continue;
+        }
+        const tx = w.targetRef.x, ty = w.targetRef.y;
+        const dx = tx - w.x, dy = ty - w.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 20) {
+          w.phase = "working";
+          w.workEndsAt = now + 2000;
+          w.el.classList.add("worker-working");
+          continue;
+        }
+        const step = Math.min(dist, w.speed * dt);
+        w.x += (dx / dist) * step;
+        w.y += (dy / dist) * step;
+        const nowWater = !window.MeridianNavigation.isLandPoint(w.x, w.y);
+        if (nowWater !== w.onWater) {
+          w.onWater = nowWater;
+          w.el.innerHTML = createWorkerSvg(w.role, false, w.onWater);
+        }
+        const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+        w.el.setAttribute("transform", `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+      } else if (w.phase === "working") {
+        if (now >= w.workEndsAt) {
+          w.el.classList.remove("worker-working");
+          if (w.role === "hunter" && w.targetRef) {
+            window.MeridianNature?.huntHerd?.(w.targetRef.id);
+            spawnFloat(w.x, w.y, "🥩 شکار موفق!", "#fb7185");
+          } else if (w.role === "carpenter" && w.targetRef) {
+            window.MeridianNature?.chopTree?.(w.targetRef.id);
+            spawnFloat(w.x, w.y, "🪵 چوب جمع شد!", "#a3d977");
+          }
+          w.targetRef = null;
+          w.carrying = true;
+          w.hqRef = getNearestHqWarehouse(w.x, w.y);
+          w.el.innerHTML = createWorkerSvg(w.role, true, w.onWater);
+          w.phase = "returning";
+        }
+      } else if (w.phase === "returning") {
+        const hq = w.hqRef || getNearestHqWarehouse(w.x, w.y);
+        const dx = hq.x - w.x, dy = hq.y - w.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 26) {
+          // Deposit cargo into HQ warehouse!
+          if (w.role === "hunter") {
+            state.meat += 25; state.gold += 20;
+            spawnFloat(hq.x, hq.y, "+۲۵ 🥩 به انبار مقر", "#fb7185");
+          } else {
+            state.wood += 30; state.gold += 15;
+            spawnFloat(hq.x, hq.y, "+۳۰ 🪵 به انبار مقر", "#a3d977");
+          }
+          syncHud();
+          w.tripsLeft--;
+          if (w.tripsLeft <= 0) {
+            w.el.remove();
+            activeWorkers.splice(i, 1);
+            continue;
+          }
+          w.carrying = false;
+          w.el.innerHTML = createWorkerSvg(w.role, false, w.onWater);
+          w.phase = "seeking";
+          continue;
+        }
+        const step = Math.min(dist, w.speed * 0.95 * dt);
+        w.x += (dx / dist) * step;
+        w.y += (dy / dist) * step;
+        const nowWater = !window.MeridianNavigation.isLandPoint(w.x, w.y);
+        if (nowWater !== w.onWater) {
+          w.onWater = nowWater;
+          w.el.innerHTML = createWorkerSvg(w.role, true, w.onWater);
+        }
+        const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+        w.el.setAttribute("transform", `translate(${w.x.toFixed(1)} ${w.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+      }
+    }
+  }
+
+  // ==================== ناوگان، کاروان و شکارچی ویژه ایونت ====================
+  function getNearestOwned(list, targetId, sameContinentOnly = false) {
+    const target = BY_ID.get(targetId);
+    if (!target) return list[0];
+    let best = null, bestD = Infinity;
+    for (const id of list) {
+      if (id === targetId) continue;
+      const o = BY_ID.get(id);
+      if (!o) continue;
+      if (sameContinentOnly && (o.isIsland || o.continent !== target.continent)) continue;
+      const d = Math.hypot(o.x - target.x, o.y - target.y);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    return best;
+  }
+
+  function createRealisticTopDownUnit(side, kind) {
+    const g = document.createElementNS(svgNS, "g");
+    if (kind === "caravan") {
+      g.innerHTML = `
+        <ellipse cx="-24" cy="0" rx="14" ry="7" fill="rgba(218,195,148,0.28)"/>
+        <ellipse cx="3" cy="3" rx="16" ry="7" fill="rgba(0,0,0,0.34)"/>
+        <rect x="-12" y="-6" width="18" height="12" rx="4" fill="#d9c39a" stroke="#5c3d1e" stroke-width="1.8"/>
+        <line x1="-6" y1="-6" x2="-6" y2="6" stroke="#8c6438" stroke-width="1.4"/>
+        <line x1="0" y1="-6" x2="0" y2="6" stroke="#8c6438" stroke-width="1.4"/>
+        <ellipse cx="14" cy="-3.5" rx="4.5" ry="2.2" fill="#7c4a21"/>
+        <ellipse cx="14" cy="3.5" rx="4.5" ry="2.2" fill="#633a18"/>
+        <circle cx="-18" cy="-4" r="3.2" fill="#f4c063" stroke="#3d240c" stroke-width="1"/>
+        <circle cx="-18" cy="4" r="3.2" fill="#f4c063" stroke="#3d240c" stroke-width="1"/>
+      `;
+      return g;
+    }
+    if (kind === "event_hunt") {
+      g.innerHTML = `
+        <ellipse cx="2" cy="5" rx="16" ry="9" fill="rgba(0,0,0,0.4)"/>
+        <path d="M20 0 L-10 -13 L-4 0 L-10 13 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2.2"/>
+        <circle cx="5" cy="0" r="4.5" fill="#ffffff"/>
+      `;
+      return g;
+    }
+    const hullUrl = side === "enemy" ? "url(#enemyHull)" : (kind === "war" ? "url(#warHull)" : "url(#woodHull)");
+    const sailUrl = side === "enemy" ? "url(#sailRed)" : "url(#sailLight)";
+    const accent = side === "enemy" ? "#f87171" : (kind === "trade" ? "#f4c063" : "#7fe3dc");
+    const scale = kind === "war" ? 1.15 : (kind === "trade" ? 1.08 : 0.95);
+    g.innerHTML = `<g transform="scale(${scale})">
+      <path d="M22 -5 Q32 0 22 5" fill="none" stroke="#e0f7fa" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+      <path d="M-8 -16 Q-26 -24 -44 -14 M-8 16 Q-26 24 -44 14" fill="none" stroke="#9ce8ee" stroke-width="2.4" stroke-linecap="round" opacity="0.52"/>
+      <ellipse cx="1" cy="5" rx="28" ry="12" fill="rgba(2,10,18,0.48)"/>
+      <path d="M29 0 C21 -12 3 -14 -18 -10 L-26 -6 L-28 0 L-26 6 L-18 10 C3 14 21 12 29 0 Z" fill="${hullUrl}" stroke="#f3e8d2" stroke-width="1.6"/>
+      <path d="M20 0 C14 -8 1 -9 -17 -6 L-21 0 L-17 6 C1 9 14 8 20 0 Z" fill="#8f5d32" opacity="0.72"/>
+      <line x1="25" y1="0" x2="36" y2="0" stroke="#d6b485" stroke-width="2" stroke-linecap="round"/>
+      <path d="M11 -14 C16 -4 16 4 11 14 C8 4 8 -4 11 -14 Z" fill="rgba(0,0,0,0.34)" transform="translate(-3,3)"/>
+      <path d="M-3 -17 C3 -5 3 5 -3 17 C-7 5 -7 -5 -3 -17 Z" fill="rgba(0,0,0,0.34)" transform="translate(-3,3)"/>
+      <path d="M12 -14 C18 -5 18 5 12 14 C8 5 8 -5 12 -14 Z" fill="${sailUrl}" stroke="#3b2814" stroke-width="1.3"/>
+      <path d="M-2 -18 C6 -6 6 6 -2 18 C-7 6 -7 -6 -2 -18 Z" fill="${sailUrl}" stroke="#3b2814" stroke-width="1.4"/>
+      <path d="M-14 -11 C-9 -4 -9 4 -14 11 C-17 4 -17 -4 -14 -11 Z" fill="${sailUrl}" stroke="#3b2814" stroke-width="1.1"/>
+      <circle cx="-1" cy="0" r="3" fill="${accent}" stroke="#091a26" stroke-width="1"/>
+      <circle cx="12" cy="0" r="2.2" fill="#f4c063"/>
+    </g>`;
+    return g;
+  }
+
+  function launchUnit(side, kind, fromId, toId, customTarget = null) {
+    const fromC = BY_ID.get(fromId), toC = toId ? BY_ID.get(toId) : null;
+    if (!fromC) return false;
+    let routeRes = null;
+    if (kind === "caravan") {
+      routeRes = window.MeridianNavigation.routeLand(fromId, toId);
+      if (!routeRes) { if (side === "player") showToast("کاروان زمینی فقط بین کشورهای هم‌قاره حرکت می‌کند!"); return false; }
+    } else if (kind === "event_hunt" && customTarget) {
+      routeRes = { points: [{ x: fromC.x, y: fromC.y }, { x: customTarget.x, y: customTarget.y }], distance: Math.round(Math.hypot(customTarget.x - fromC.x, customTarget.y - fromC.y)), kind: "hunt" };
+    } else {
+      routeRes = window.MeridianNavigation.route(fromId, toId);
+      if (!routeRes) { if (side === "player") showToast("مسیر دریایی امنی پیدا نشد!"); return false; }
+    }
+
+    const pts = routeRes.points, cumLen = [0];
+    let totalLen = 0;
+    for (let i = 1; i < pts.length; i++) { totalLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); cumLen.push(totalLen); }
+
+    const hasLighthouse = side === "player" && Object.values(state.monuments).includes("lighthouse");
+    const baseSpeed = (kind === "scout" ? 245 : kind === "war" ? 215 : kind === "trade" ? 185 : kind === "caravan" ? 135 : 280) * (hasLighthouse && kind !== "caravan" ? 1.2 : 1);
+    const etaSec = Math.max(3, totalLen / baseSpeed);
+    const departedAt = new Date();
+    const etaDate = new Date(departedAt.getTime() + etaSec * 1000);
+
+    const pathEl = document.createElementNS(svgNS, "path");
+    pathEl.setAttribute("d", pts.map((p, i) => (i ? "L" : "M") + p.x + " " + p.y).join(" "));
+    pathEl.setAttribute("class", `active-route ${kind === "caravan" ? "land" : ""} ${kind === "event_hunt" ? "hunt" : ""} ${side === "enemy" ? "enemy" : ""}`);
+    $("routesLayer").appendChild(pathEl);
+
+    const unitEl = createRealisticTopDownUnit(side, kind);
+    $("unitsLayer").appendChild(unitEl);
+
+    activeUnits.push({
+      id: Date.now() + Math.random(),
+      side, kind, fromId, toId, customTarget,
+      fromName: fromC.name,
+      toName: customTarget ? customTarget.name : (toC ? toC.name : "مقصد"),
+      destTz: toC ? toC.tzOffset : 0, destTzLabel: toC ? toC.tzLabel : "UTC+0",
+      departedAt, etaDate, pts, cumLen, totalLen, dist: 0, dir: 1, baseSpeed,
+      pathEl, unitEl, x: pts[0].x, y: pts[0].y
+    });
+
+    if (side === "player") showToast(`🚀 اعزام به «${customTarget ? customTarget.name : toC.name}» | رسیدن (تهران): ${formatTehranClock(etaDate)}`);
+    renderConvoysList(); syncHud();
+    return true;
+  }
+
+  function dispatchEventMythicHunter(m) {
+    let best = state.owned[0], bestD = Infinity;
+    for (const id of state.owned) {
+      const o = BY_ID.get(id);
+      const d = Math.hypot(o.x - m.x, o.y - m.y);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    if (launchUnit("player", "event_hunt", best, null, { id: m.id, name: m.name, x: m.x, y: m.y, reward: m.reward })) {
+      activeMythicEvent.chargesLeft = 0;
+      selectedCardId = null;
+      syncUiState();
+    }
+  }
+
+  function renderMonumentOnMap(countryId, monId) {
+    const c = BY_ID.get(countryId), mon = MONUMENTS.find(m => m.id === monId);
+    if (!c || !mon) return;
+    const old = $("monumentsLayer").querySelector(`[data-mon="${countryId}"]`);
+    if (old) old.remove();
+    const g = document.createElementNS(svgNS, "g");
+    g.setAttribute("data-mon", countryId);
+    g.setAttribute("transform", `translate(${c.x} ${c.y})`);
+    g.innerHTML = `<circle r="19" fill="rgba(7,23,36,0.88)" stroke="#f4c063" stroke-width="2.8"/><text y="8" text-anchor="middle" font-size="21">${mon.icon}</text>`;
+    $("monumentsLayer").appendChild(g);
+  }
+
+  function openMonumentModal(countryId) {
+    const c = BY_ID.get(countryId);
+    if (!c) return;
+    if (!state.owned.includes(countryId)) { showToast("برای ساخت بنای باستانی ابتدا باید این کشور را تصرف کنی!"); return; }
+    $("modalTitle").textContent = `🏛️ ساخت بنای باستانی در «${c.name}»`;
+    $("modalContent").innerHTML = `<div class="modal-list">${MONUMENTS.map(m => {
+      const can = state.gold >= m.gold && state.wood >= m.wood && state.ore >= m.ore;
+      return `<div class="modal-row">
+        <div><strong>${m.icon} ${m.name}</strong><small>${m.desc}</small><small style="color:#f4c063">هزینه: ${fa(m.gold)} طلا · ${fa(m.wood)} چوب · ${fa(m.ore)} معدن</small></div>
+        <button class="mini-act" data-build="${m.id}" ${can ? "" : "disabled"}>ساخت</button>
+      </div>`;
+    }).join("")}</div>`;
+    $("modal").classList.add("open");
+    $("modalContent").querySelectorAll("[data-build]").forEach(btn => {
+      btn.onclick = () => {
+        const m = MONUMENTS.find(x => x.id === btn.dataset.build);
+        if (!m || state.gold < m.gold || state.wood < m.wood || state.ore < m.ore) return;
+        state.gold -= m.gold; state.wood -= m.wood; state.ore -= m.ore;
+        state.monuments[countryId] = m.id;
+        renderMonumentOnMap(countryId, m.id);
+        spawnFloat(c.x, c.y, `${m.icon} ${m.name} ساخته شد!`, "#6ee098");
+        if (Object.keys(state.monuments).length >= 3) unlockAchievement("architect");
+        $("modal").classList.remove("open");
+        if (inspectedCountryId === countryId) inspectCountry(countryId);
+        syncUiState();
+      };
+    });
+  }
+
+  function executeCardOnCountry(cardId, targetId) {
+    const c = CARDS.find(x => x.id === cardId), dest = BY_ID.get(targetId);
+    if (!c || !dest) return;
+    if (cardId === "build") { selectedCardId = null; syncUiState(); openMonumentModal(targetId); return; }
+    if (state.gold < c.cost) { showToast(`طلای کافی نداری! نیاز به ${fa(c.cost)} طلا`); return; }
+
+    if (cardId === "caravan") {
+      const fromId = getNearestOwned(state.owned, targetId, true);
+      if (!fromId) { showToast("هیچ پایگاهی در این قاره نداری! اول با ناو دریایی در این قاره لنگر بینداز."); return; }
+      if (launchUnit("player", "caravan", fromId, targetId)) { state.gold -= c.cost; selectedCardId = null; syncUiState(); }
+      return;
+    }
+    const fromId = getNearestOwned(state.owned, targetId, false);
+    if (!fromId || fromId === targetId) { showToast("مقصد دیگری روی نقشه انتخاب کن!"); return; }
+    if (launchUnit("player", cardId, fromId, targetId)) { state.gold -= c.cost; selectedCardId = null; syncUiState(); }
+  }
+
+  function handleUnitArrival(u) {
+    if (u.kind === "event_hunt" && u.customTarget) {
+      const m = window.MeridianNature?.mythics?.find(x => x.id === u.customTarget.id);
+      if (m && m.alive) {
+        window.MeridianNature.markMythicHunted(m.id);
+        state.gold += m.reward; state.meat += 60; state.ore += 30;
+        spawnFloat(m.x, m.y, `🏆 ${m.name} شکار شد! +${fa(m.reward)}🪙 +۶۰🥩`, "#fde047");
+        unlockAchievement(m.id);
+        endMythicHuntEvent(`🏆 ایونت با پیروزی تمام شد! «${m.name}» شکار شد.`);
+      }
+      u.pathEl.remove(); u.unitEl.remove();
+      renderConvoysList(); syncUiState();
+      return true;
+    }
+
+    const dest = BY_ID.get(u.toId);
+    if (!dest) { u.pathEl.remove(); u.unitEl.remove(); return true; }
+
+    if (u.side === "player") {
+      if (u.kind === "trade" && u.dir === 1) {
+        u.dir = -1; u.pathEl.classList.add("returning");
+        u.etaDate = new Date(Date.now() + (u.totalLen / u.baseSpeed) * 1000);
+        spawnFloat(dest.x, dest.y, "بارگیری طلا 🪙", "#f4c063");
+        renderConvoysList(); return false;
+      }
+      if (u.kind === "trade" && u.dir === -1) {
+        const home = BY_ID.get(u.fromId);
+        const profit = 125 + Math.round(u.totalLen / 32);
+        state.gold += profit;
+        spawnFloat(home.x, home.y, `+${fa(profit)} طلا سود تجارت`, "#f4c063");
+      } else if (u.kind === "scout") {
+        state.gold += 90;
+        if (!state.owned.includes(dest.id) && !state.enemyOwned.includes(dest.id)) {
+          state.owned.push(dest.id);
+          spawnFloat(dest.x, dest.y, `🧭 «${dest.name}» به قلمرو پیوست!`, "#7fe3dc");
+        } else spawnFloat(dest.x, dest.y, "🧭 گزارش اکتشاف +۹۰🪙", "#7fe3dc");
+      } else if (u.kind === "caravan") {
+        if (!state.owned.includes(dest.id) && !state.enemyOwned.includes(dest.id)) {
+          state.owned.push(dest.id); state.gold += 60;
+          spawnFloat(dest.x, dest.y, `🐪 «${dest.name}» به قلمرو پیوست!`, "#6ee098");
+        } else { state.gold += 95; spawnFloat(dest.x, dest.y, "🐪 تجارت زمینی +۹۵🪙", "#f4c063"); }
+      } else if (u.kind === "war") {
+        if (state.enemyOwned.includes(dest.id)) {
+          state.enemyOwned = state.enemyOwned.filter(id => id !== dest.id);
+          state.owned.push(dest.id); state.gold += 110;
+          spawnFloat(dest.x, dest.y, `⚔️ «${dest.name}» تصرف شد!`, "#6ee098");
+        } else if (!state.owned.includes(dest.id)) {
+          state.owned.push(dest.id);
+          spawnFloat(dest.x, dest.y, `⚔️ «${dest.name}» تصرف شد!`, "#6ee098");
+        }
+      }
+      if (state.owned.length >= 5) unlockAchievement("empire5");
+      if (inspectedCountryId === dest.id) inspectCountry(dest.id);
+    } else {
+      if (!state.owned.includes(dest.id) && !state.enemyOwned.includes(dest.id)) {
+        state.enemyOwned.push(dest.id);
+        spawnFloat(dest.x, dest.y, `🏴‍☠️ حریف «${dest.name}» را گرفت`, "#f06d63");
+      }
+    }
+
+    u.pathEl.remove(); u.unitEl.remove();
+    renderConvoysList(); syncUiState();
+    return true;
+  }
+
+  function aiTick(now) {
+    if (now < state.lastAiAt) return;
+    state.lastAiAt = now + 34000;
+    if (activeUnits.filter(u => u.side === "enemy").length >= 1) return;
+    const originId = state.enemyOwned[Math.floor(Math.random() * state.enemyOwned.length)] || "north_port";
+    const origin = BY_ID.get(originId);
+    const freeNeighbors = (origin?.neighbors || []).filter(id => !state.owned.includes(id) && !state.enemyOwned.includes(id));
+    if (freeNeighbors.length) launchUnit("enemy", "caravan", originId, freeNeighbors[0]);
+    else {
+      const freeCoastal = COUNTRIES.filter(c => c.coastal && !state.owned.includes(c.id) && !state.enemyOwned.includes(c.id));
+      if (freeCoastal.length) {
+        freeCoastal.sort((a, b) => Math.hypot(a.x - origin.x, a.y - origin.y) - Math.hypot(b.x - origin.x, b.y - origin.y));
+        launchUnit("enemy", "scout", originId, freeCoastal[0].id);
+      }
+    }
+  }
+
+  let prevNow = performance.now(), lastClockSec = 0;
+  function gameLoop(now) {
+    const dt = Math.min(0.05, (now - prevNow) / 1000);
+    prevNow = now;
+
+    if (now - lastClockSec >= 1000) {
+      lastClockSec = now;
+      updateClocks();
+      if ($("convoysPanel").classList.contains("open")) renderConvoysList();
+    }
+
+    // ایونت خودکار شکار افسانه‌ای
+    if (activeMythicEvent) {
+      const rem = Math.max(0, Math.ceil((activeMythicEvent.endsAt - now) / 1000));
+      $("eventBannerText").textContent = `🔥 ایونت ویژه: شکار «${activeMythicEvent.mythicName}» (${fa(rem)}ث) — از کارت ⚡ شکارچی ویژه استفاده کن!`;
+      if (rem <= 0) endMythicHuntEvent("زمان ایونت شکار افسانه‌ای به پایان رسید.");
+    } else if (now >= state.nextAutoEventAt) {
+      state.nextAutoEventAt = now + 85000;
+      startMythicHuntEvent();
+    }
+
+    if (now - state.lastIncomeAt >= 6000) {
+      state.lastIncomeAt = now;
+      let gInc = state.owned.length * 8, wInc = 3, oInc = 3;
+      for (const [cid, mid] of Object.entries(state.monuments)) {
+        if (!state.owned.includes(cid)) continue;
+        if (mid === "citadel") gInc += 15;
+        if (mid === "observatory") gInc += 20;
+        if (mid === "forge") { oInc += 8; gInc += 10; }
+        if (mid === "grove") wInc += 10;
+      }
+      state.gold += gInc; state.wood += wInc; state.ore += oInc;
+      syncHud();
+    }
+
+    const secLeft = Math.max(0, Math.ceil((state.nextShiftAt - now) / 1000));
+    if (secLeft <= 0) {
+      state.currentIdx = (state.currentIdx + 1) % CURRENTS.length;
+      state.nextShiftAt = now + 45000;
+      syncWind();
+      showToast(`🌊 جهت جریان اقیانوس و باد تغییر کرد: ${CURRENTS[state.currentIdx].name}`);
+    }
+    $("currentPill").innerHTML = `🌊 <b>${CURRENTS[state.currentIdx].name}</b> <small>(${fa(secLeft)}ث)</small>`;
+
+    aiTick(now);
+    updateWorkers(dt, now);
+
+    const flow = CURRENTS[state.currentIdx];
+    for (let i = activeUnits.length - 1; i >= 0; i--) {
+      const u = activeUnits[i];
+      if (u.kind === "event_hunt" && u.customTarget) {
+        const liveM = window.MeridianNature?.mythics?.find(x => x.id === u.customTarget.id && x.alive);
+        if (liveM) {
+          u.pts[u.pts.length - 1] = { x: liveM.x, y: liveM.y };
+          u.totalLen = Math.max(10, Math.hypot(liveM.x - u.pts[0].x, liveM.y - u.pts[0].y));
+          u.cumLen = [0, u.totalLen];
+          u.pathEl.setAttribute("d", `M${u.pts[0].x} ${u.pts[0].y} L${liveM.x.toFixed(1)} ${liveM.y.toFixed(1)}`);
+        }
+      }
+
+      let seg = 0;
+      while (seg < u.cumLen.length - 2 && u.cumLen[seg + 1] < u.dist) seg++;
+      const a = u.pts[seg], b = u.pts[seg + 1];
+      const segLen = Math.max(1, u.cumLen[seg + 1] - u.cumLen[seg]);
+      const ux = ((b.x - a.x) / segLen) * u.dir, uy = ((b.y - a.y) / segLen) * u.dir;
+
+      let speedMult = 1.0;
+      if (u.kind !== "caravan" && u.kind !== "event_hunt") {
+        const dot = ux * flow.dx + uy * flow.dy;
+        speedMult = dot >= 0.35 ? 1.42 : (dot <= -0.35 ? 0.72 : 1.0);
+      }
+
+      u.dist += u.baseSpeed * speedMult * dt * u.dir;
+      if ((u.dir === 1 && u.dist >= u.totalLen) || (u.dir === -1 && u.dist <= 0)) {
+        if (handleUnitArrival(u)) { activeUnits.splice(i, 1); continue; }
+        u.dist = Math.max(0, Math.min(u.totalLen, u.dist));
+      }
+
+      let idx = 0;
+      while (idx < u.cumLen.length - 2 && u.cumLen[idx + 1] < u.dist) idx++;
+      const p0 = u.pts[idx], p1 = u.pts[idx + 1];
+      const len = Math.max(1, u.cumLen[idx + 1] - u.cumLen[idx]);
+      const t = Math.max(0, Math.min(1, (u.dist - u.cumLen[idx]) / len));
+      u.x = p0.x + (p1.x - p0.x) * t;
+      u.y = p0.y + (p1.y - p0.y) * t;
+      const deg = Math.atan2((p1.y - p0.y) * u.dir, (p1.x - p0.x) * u.dir) * 180 / Math.PI;
+      u.unitEl.setAttribute("transform", `translate(${u.x.toFixed(1)} ${u.y.toFixed(1)}) rotate(${deg.toFixed(1)})`);
+
+      if (u.side === "player" && u.kind === "war") {
+        for (let j = activeUnits.length - 1; j >= 0; j--) {
+          const e = activeUnits[j];
+          if (e.side === "enemy" && Math.hypot(e.x - u.x, e.y - u.y) < 62) {
+            spawnFloat(e.x, e.y, "💥 ناو حریف غرق شد! +80🪙", "#f4c063");
+            state.gold += 80;
+            e.pathEl.remove(); e.unitEl.remove();
+            activeUnits.splice(j, 1);
+            if (j < i) i--;
+            syncHud();
+          }
+        }
+      }
+    }
+    requestAnimationFrame(gameLoop);
+  }
+
+  function syncHud() {
+    $("goldVal").textContent = fa(state.gold);
+    $("meatVal").textContent = fa(state.meat);
+    $("woodVal").textContent = fa(state.wood);
+    $("oreVal").textContent = fa(state.ore);
+    $("ownedVal").textContent = `${fa(state.owned.length)}/۲۰۴`;
+    $("convoyCount").textContent = fa(activeUnits.filter(u => u.side === "player").length);
+    $("achCount").textContent = fa(state.achievements.length);
+    syncHandClasses();
+  }
+
+  function syncHandClasses() {
+    const showEvCard = Boolean(activeMythicEvent && activeMythicEvent.chargesLeft > 0);
+    $("hand").querySelectorAll(".card").forEach(el => {
+      const c = CARDS.find(x => x.id === el.dataset.id);
+      if (!c) return;
+      if (c.eventOnly) el.classList.toggle("hidden-event", !showEvCard);
+      el.classList.toggle("cant-afford", state.gold < c.cost);
+      el.classList.toggle("selected", selectedCardId === c.id);
+    });
+    const active = CARDS.find(c => c.id === selectedCardId);
+    $("cardHint").textContent = active
+      ? (active.id === "hunter" ? "«شکارچی» انتخاب شد — هرجای نقشه تپ کن یا رها کن تا دنبال شکار برود!"
+        : active.id === "carpenter" ? "«نجار» انتخاب شد — هرجای نقشه تپ کن یا رها کن تا درخت ببرد و چوب به انبار بیاورد!"
+        : active.id === "event_hunter" ? `«شکارچی ویژه ایونت» انتخاب شد — روی «${activeMythicEvent?.mythicName || "موجود افسانه‌ای"}» بزن یا رها کن!`
+        : `«${active.name}» انتخاب شد — روی کشور مقصد تپ کن یا کارت را رویش رها کن`)
+      : "روی هر کشور تپ کن تا پنجرهٔ شیشه‌ای مشخصاتش باز شود؛ شکارچی و نجار را هرجای نقشه رها کن!";
+  }
+
+  function syncCountryClasses() {
+    const ownSet = new Set(state.owned), enemySet = new Set(state.enemyOwned);
+    $("countriesLayer").querySelectorAll("[data-country]").forEach(el => {
+      const id = el.dataset.country;
+      el.classList.toggle("owned", ownSet.has(id));
+      el.classList.toggle("enemy", enemySet.has(id));
+      el.classList.toggle("selected", inspectedCountryId === id);
+    });
+  }
+
+  function syncUiState() { syncHud(); syncCountryClasses(); }
+
+  function renderConvoysList() {
+    const list = activeUnits.filter(u => u.side === "player");
+    $("convoyCount").textContent = fa(list.length);
+    if (!list.length) {
+      $("convoysList").innerHTML = `<div style="font-size:10.5px;color:var(--muted);text-align:center;padding:10px">فعلاً هیچ ناوگان یا کاروانی در راه نیست.</div>`;
+      return;
+    }
+    $("convoysList").innerHTML = list.map(u => {
+      const typeTxt = u.kind === "caravan" ? "🐪 کاروان زمینی" : u.kind === "event_hunt" ? "⚡ شکارچی ویژه" : u.kind === "war" ? "⚔️ ناو تهاجمی" : u.kind === "trade" ? "⛵ گالئون تجاری" : "🧭 ناو اکتشاف";
+      const remSec = Math.max(0, Math.ceil((u.etaDate.getTime() - Date.now()) / 1000));
+      return `<div class="cv-item">
+        <strong>${typeTxt}: ${u.fromName} ← ${u.toName}</strong>
+        <div class="cv-times"><span>حرکت (تهران): ${formatTehranClock(u.departedAt)}</span><span>رسیدن: ${formatTehranClock(u.etaDate)}</span></div>
+        <div style="color:var(--cyan);font-size:9.5px">ساعت محلی مقصد (${u.destTzLabel}): ${formatOffsetClock(u.etaDate, u.destTz)} · باقی‌مانده: ${fa(remSec)}ث</div>
+      </div>`;
+    }).join("");
+  }
+
+  function previewRouteTo(cardId, countryId) {
+    const pr = $("previewRoute");
+    if (!countryId || cardId === "build" || cardId === "hunter" || cardId === "carpenter" || cardId === "event_hunter") { pr.style.display = "none"; return; }
+    const isLand = cardId === "caravan";
+    const fromId = getNearestOwned(state.owned, countryId, isLand);
+    if (!fromId || fromId === countryId) { pr.style.display = "none"; return; }
+    const res = isLand ? window.MeridianNavigation.routeLand(fromId, countryId) : window.MeridianNavigation.route(fromId, countryId);
+    if (!res) { pr.style.display = "none"; return; }
+    pr.setAttribute("d", res.points.map((p, i) => (i ? "L" : "M") + p.x + " " + p.y).join(" "));
+    pr.setAttribute("class", "preview-route " + (isLand ? "land" : ""));
+    pr.style.display = "";
+  }
+
+  // دکمه‌های پنجره لیکویید گلس کشور
+  $("lgClose").onclick = e => { e.stopPropagation(); closeCountryPopover(); };
+  $("lgSeaBtn").onclick = e => { e.stopPropagation(); if (inspectedCountryId) executeCardOnCountry("trade", inspectedCountryId); };
+  $("lgLandBtn").onclick = e => { e.stopPropagation(); if (inspectedCountryId) executeCardOnCountry("caravan", inspectedCountryId); };
+  $("lgMainActBtn").onclick = e => {
+    e.stopPropagation();
+    if (!inspectedCountryId) return;
+    if (state.owned.includes(inspectedCountryId)) openMonumentModal(inspectedCountryId);
+    else executeCardOnCountry("war", inspectedCountryId);
+  };
+
+  $("currentPill").onclick = () => {
+    if (state.gold < 60) { showToast("برای تغییر دستی جریان به ۶۰ طلا نیاز داری!"); return; }
+    state.gold -= 60;
+    state.currentIdx = (state.currentIdx + 1) % CURRENTS.length;
+    state.nextShiftAt = performance.now() + 45000;
+    syncWind();
+    showToast(`🌊 جریان اقیانوس و باد تغییر کرد: ${CURRENTS[state.currentIdx].name}`);
+    syncHud();
+  };
+
+  $("eventTriggerBtn").onclick = () => {
+    if (activeMythicEvent) {
+      showToast(`🔥 ایونت شکار «${activeMythicEvent.mythicName}» همین الان فعال است! کارت ⚡ شکارچی ویژه را روی آن بکش.`);
+    } else {
+      startMythicHuntEvent();
+    }
+  };
+
+  $("convoysBtn").onclick = () => { $("convoysPanel").classList.toggle("open"); renderConvoysList(); };
+  $("cvClose").onclick = () => $("convoysPanel").classList.remove("open");
+
+  $("achBtn").onclick = () => {
+    $("modalTitle").textContent = `🏆 دستاوردها (${fa(state.achievements.length)}/${fa(ACHIEVEMENTS.length)})`;
+    $("modalContent").innerHTML = `<div class="modal-list">${ACHIEVEMENTS.map(a => {
+      const ok = state.achievements.includes(a.id);
+      return `<div class="modal-row ${ok ? "unlocked" : ""}"><div><strong>${ok ? "🏆" : "🔒"} ${a.name}</strong><small>${a.desc}</small></div><span>${ok ? "کسب شد" : "قفل"}</span></div>`;
+    }).join("")}</div>`;
+    $("modal").classList.add("open");
+  };
+
+  $("helpBtn").onclick = () => {
+    $("modalTitle").textContent = "راهنمای جهان ۲۰۴ کشور";
+    $("modalContent").innerHTML = `<div style="font-size:12px;line-height:1.85;color:#d9eee9;margin-bottom:12px">
+      • <b>پنجره شیشه‌ای کشورها:</b> روی هر کشور تپ کن تا پنجرهٔ Liquid Glass کنارش باز شود. مشخصات استراتژیک (جمعیت، ذخایر، دفاع) فقط برای کشورهای تحت سلطهٔ خودت نمایان و برای بقیه خط‌خورده و محرمانه است.<br>
+      • <b>شکارچی و نجار خودکار:</b> کارت <b>🏹 شکارچی</b> یا <b>🪓 نجار</b> را هرجای نقشه رها کن؛ خودشان دنبال شکار و درخت می‌گردند و گوشت (🥩) و چوب (🪵) را به انبار مقرت می‌آورند.<br>
+      • <b>ایونت شکار افسانه‌ای:</b> شکارچی عادی نمی‌تواند موجودات افسانه‌ای را شکار کند؛ با دکمهٔ <b>⚡ ایونت</b> (یا ایونت‌های خودکار) شکارچی ویژه بگیر و موجود افسانه‌ای ایونت را شکار کن!
+    </div>`;
+    $("modal").classList.add("open");
+  };
+  $("modalCloseBtn").onclick = () => $("modal").classList.remove("open");
+
+  // ==================== دوربین فوق‌روان + تشخیص ۱۰۰٪ دقیق تپ روی ۲۰۴ کشور ====================
+  let zoom = 1, pan = { x: 0, y: 0 }, camMoved = false;
+  const pointers = new Map();
+  let drag = null, pinch = null, rafTransform = 0;
+
+  function clampPan(x, y, z = zoom) {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const mw = $("mapWorld").offsetWidth * z, mh = $("mapWorld").offsetHeight * z;
+    const maxX = Math.max(0, (mw - vw) * 0.5), maxY = Math.max(0, (mh - vh) * 0.5);
+    return { x: Math.max(-maxX, Math.min(maxX, x)), y: Math.max(-maxY, Math.min(maxY, y)) };
+  }
+
+  function applyCam() {
+    if (rafTransform) return;
+    rafTransform = requestAnimationFrame(() => {
+      rafTransform = 0;
+      $("mapWorld").style.transform = `translate3d(calc(-50% + ${pan.x.toFixed(1)}px),calc(-50% + ${pan.y.toFixed(1)}px),0) scale3d(${zoom.toFixed(3)},${zoom.toFixed(3)},1)`;
+      positionCountryPopover();
+    });
+  }
+
+  const vp = $("viewport");
+  vp.addEventListener("pointerdown", e => {
+    if (activeCardDrag) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    camMoved = false;
+    // IMPORTANT: Do NOT call setPointerCapture here so taps are never swallowed!
+    if (pointers.size === 2) {
+      drag = null;
+      const a = [...pointers.values()];
+      const cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2;
+      const d = Math.max(1, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y));
+      pinch = { d, zoom, pan: { ...pan }, cx: cx - window.innerWidth / 2, cy: cy - window.innerHeight / 2 };
+    } else if (pointers.size === 1) {
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y, captured: false };
+    }
+  });
+
+  vp.addEventListener("pointermove", e => {
+    if (activeCardDrag || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2 && pinch) {
+      camMoved = true;
+      const a = [...pointers.values()];
+      const cx = (a[0].x + a[1].x) / 2 - window.innerWidth / 2;
+      const cy = (a[0].y + a[1].y) / 2 - window.innerHeight / 2;
+      const d = Math.max(1, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y));
+      const next = Math.max(0.85, Math.min(4.2, pinch.zoom * (d / pinch.d)));
+      pan = clampPan(cx - (pinch.cx - pinch.pan.x) * (next / pinch.zoom), cy - (pinch.cy - pinch.pan.y) * (next / pinch.zoom), next);
+      zoom = next;
+      applyCam();
+    } else if (drag && drag.id === e.pointerId) {
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!camMoved && Math.hypot(dx, dy) > 6) {
+        camMoved = true;
+        if (!drag.captured) { drag.captured = true; try { vp.setPointerCapture(e.pointerId); } catch {} }
+      }
+      if (camMoved) {
+        pan = clampPan(drag.px + dx, drag.py + dy);
+        applyCam();
+      }
+    }
+  });
+
+  const endCam = e => {
+    const wasTap = !camMoved && pointers.size === 1 && !activeCardDrag && e.type === "pointerup";
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1) {
+      const [id, p] = [...pointers.entries()][0];
+      drag = { id, sx: p.x, sy: p.y, px: pan.x, py: pan.y, captured: false };
+    } else drag = null;
+
+    if (wasTap) {
+      const wp = screenToWorld(e.clientX, e.clientY);
+      // 1. If a card is selected, place/execute it right here
+      if (selectedCardId) {
+        handleCardPlacementAtPoint(selectedCardId, wp.x, wp.y, e.clientX, e.clientY);
+        return;
+      }
+      // 2. Check if tapped a mythical creature
+      const mythic = findMythicNear(wp.x, wp.y, 58);
+      if (mythic) {
+        if (activeMythicEvent && activeMythicEvent.mythicId === mythic.id && activeMythicEvent.chargesLeft > 0) {
+          showToast(`⚡ «${mythic.name}» هدف ایونت است! کارت «شکارچی ویژه» را رویش بکش.`);
+        } else {
+          showToast(`✨ «${mythic.name}» فقط در زمان ایونت ویژه و با شکارچی مخصوص قابل شکار است!`);
+        }
+        return;
+      }
+      // 3. Check tapped country via exact polygon math (works even if a tree/animal is on top!)
+      const country = findCountryAt(wp.x, wp.y);
+      if (country) {
+        inspectCountry(country.id);
+      } else {
+        closeCountryPopover();
+      }
+    }
+  };
+  vp.addEventListener("pointerup", endCam);
+  vp.addEventListener("pointercancel", endCam);
+
+  vp.addEventListener("wheel", e => {
+    e.preventDefault();
+    const fx = e.clientX - window.innerWidth / 2, fy = e.clientY - window.innerHeight / 2;
+    const next = Math.max(0.85, Math.min(4.2, zoom * Math.exp(-e.deltaY * 0.002)));
+    pan = clampPan(fx - (fx - pan.x) * (next / zoom), fy - (fy - pan.y) * (next / zoom), next);
+    zoom = next;
+    applyCam();
+  }, { passive: false });
+
+  $("resetZoomBtn").onclick = () => { zoom = 1; pan = { x: 0, y: 0 }; applyCam(); };
+  window.addEventListener("resize", () => { pan = clampPan(pan.x, pan.y); applyCam(); });
+
+  initGame();
+  updateClocks();
+  requestAnimationFrame(gameLoop);
+})();
+</script>
+</body>
+</html>
